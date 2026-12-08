@@ -8,6 +8,16 @@ use anyhow::Context;
 use reqwest::Method;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use serde_json::{json, Value as JsonValue};
+
+/// Govee sends `"msg": null` for some responses (seen for GeneralGroup scene
+/// queries since Dec 2026). Treat a missing or null message as empty instead
+/// of failing the whole parse.
+fn null_as_empty_string<'de, D>(deserializer: D) -> Result<String, D::Error>
+where
+    D: Deserializer<'de>,
+{
+    Ok(Option::<String>::deserialize(deserializer)?.unwrap_or_default())
+}
 use std::collections::HashMap;
 use std::time::Duration;
 use thiserror::Error;
@@ -542,7 +552,7 @@ struct GetDeviceScenesResponse {
     #[serde(rename = "requestId")]
     pub request_id: String,
     pub code: u32,
-    #[serde(rename = "msg")]
+    #[serde(rename = "msg", default, deserialize_with = "null_as_empty_string")]
     pub message: String,
     pub payload: GetDeviceScenesResponsePayload,
 }
@@ -596,7 +606,7 @@ struct ControlDeviceResponse {
     #[serde(rename = "requestId")]
     pub request_id: String,
     pub code: u32,
-    #[serde(rename = "msg")]
+    #[serde(rename = "msg", default, deserialize_with = "null_as_empty_string")]
     pub message: String,
 
     pub capability: ControlDeviceResponseCapability,
@@ -631,7 +641,7 @@ struct GetDeviceStateResponse {
     #[serde(rename = "requestId")]
     pub request_id: String,
     pub code: u32,
-    #[serde(rename = "msg")]
+    #[serde(rename = "msg", default, deserialize_with = "null_as_empty_string")]
     pub message: String,
     pub payload: HttpDeviceState,
 }

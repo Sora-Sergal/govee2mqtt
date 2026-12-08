@@ -28,9 +28,15 @@ pub async fn enumerate_all_entites(state: &StateHandle) -> anyhow::Result<Entity
     let devices = state.devices().await;
 
     for d in &devices {
-        enumerate_entities_for_device(d, state, &mut entities)
+        // One misbehaving device (e.g. a Govee app group whose cloud data
+        // cannot be parsed) must not take down the whole integration:
+        // log it and register everything else.
+        if let Err(err) = enumerate_entities_for_device(d, state, &mut entities)
             .await
-            .with_context(|| format!("Config::for_device({d})"))?;
+            .with_context(|| format!("Config::for_device({d})"))
+        {
+            log::error!("Skipping {d} in Home Assistant: {err:#}");
+        }
     }
 
     Ok(entities)
