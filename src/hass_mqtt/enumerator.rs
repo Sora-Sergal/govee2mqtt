@@ -28,6 +28,14 @@ pub async fn enumerate_all_entites(state: &StateHandle) -> anyhow::Result<Entity
     let devices = state.devices().await;
 
     for d in &devices {
+        // Groups from the Govee app (GeneralGroup, SameModeGroup, BaseGroup)
+        // duplicate the real lights and only cause trouble: Home Assistant
+        // has its own groups, so don't register them at all.
+        if d.sku.ends_with("Group") {
+            log::info!("Not registering Govee app group {d} in Home Assistant");
+            continue;
+        }
+
         // One misbehaving device (e.g. a Govee app group whose cloud data
         // cannot be parsed) must not take down the whole integration:
         // log it and register everything else.

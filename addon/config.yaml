@@ -1,5 +1,5 @@
 name: Govee to MQTT Bridge (Fix)
-version: "2026.03.25-fix1"
+version: "2026.03.25-fix2"
 slug: govee2mqtt
 description: Control Govee Devices (fork with a fix for Govee app groups)
 url: https://github.com/Sora-Sergal/govee2mqtt
